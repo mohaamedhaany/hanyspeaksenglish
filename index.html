@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hany Speaks English — الكتاب والاختبارات وخطة الـ٣٠ يوم</title>
+<meta name="description" content="كتاب Hany Speaks English كامل على الموقع: ٣٦ قالب جملة، ٧ أزمنة، ٤٢ شانك، خطة ٣٠ يوم، واختبارات تفاعلية لكل قالب.">
+<meta name="theme-color" content="#070b14">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/Marhey-700-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/IBMPlexSansArabic-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<a class="skip" href="#main">تخطى للقسم</a>
+
+<header class="topbar" id="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#/" aria-label="Hany Speaks English">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="28" height="28"><use href="#ico-book"/></svg>
+      </span>
+      <span class="brand-txt">
+        <b>Hany Speaks</b>
+        <i>English</i>
+      </span>
+    </a>
+    <nav class="nav" id="nav" aria-label="أقسام الموقع">
+      <a href="#/" data-nav="home">الرئيسية</a>
+      <a href="#/book" data-nav="book">الكتاب</a>
+      <a href="#/plan" data-nav="plan">٣٠ يوم</a>
+      <a href="#/quiz" data-nav="quiz">الاختبارات</a>
+      <a href="#/chunks" data-nav="chunks">١٠٠ شانك</a>
+      <a href="#/about" data-nav="about">عني</a>
+    </nav>
+    <button class="icon-btn" id="searchBtn" aria-label="ابحث في الكتاب" title="ابحث في الكتاب">
+      <svg viewBox="0 0 24 24" width="20" height="20"><use href="#ico-search"/></svg>
+    </button>
+  </div>
+  <div class="readbar" id="readbar" hidden><span></span></div>
+</header>
+
+<main id="main" tabindex="-1"></main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-brand">Hany Speaks English</div>
+    <p class="foot-line">كل حاجة هنا من الكتاب نفسه. التقدم بيتسجّل على الجهاز ده بس.</p>
+    <div class="foot-row">
+      <button class="link-btn" id="clearProgress">امسح تقدمي على الجهاز ده</button>
+      <span class="dot">·</span>
+      <span id="saveState" class="save-state">التقدم محفوظ محليًا</span>
+    </div>
+  </div>
+</footer>
+
+<nav class="tabbar" aria-label="تنقل سريع">
+  <a href="#/" data-nav="home"><svg viewBox="0 0 24 24"><use href="#ico-home"/></svg><span>الرئيسية</span></a>
+  <a href="#/book" data-nav="book"><svg viewBox="0 0 24 24"><use href="#ico-book"/></svg><span>الكتاب</span></a>
+  <a href="#/plan" data-nav="plan"><svg viewBox="0 0 24 24"><use href="#ico-cal"/></svg><span>٣٠ يوم</span></a>
+  <a href="#/quiz" data-nav="quiz"><svg viewBox="0 0 24 24"><use href="#ico-check"/></svg><span>اختبارات</span></a>
+  <a href="#/chunks" data-nav="chunks"><svg viewBox="0 0 24 24"><use href="#ico-cards"/></svg><span>شانك</span></a>
+</nav>
+
+<div class="sheet" id="searchSheet" hidden>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="ابحث في الكتاب">
+    <div class="sheet-head">
+      <input id="searchInput" type="search" placeholder="اكتب كلمة… مثل: قالب، ماضي، شانك" autocomplete="off" enterkeyhint="search">
+      <button class="icon-btn" id="searchClose" aria-label="اقفل"><svg viewBox="0 0 24 24" width="20" height="20"><use href="#ico-x"/></svg></button>
+    </div>
+    <div class="sheet-body" id="searchResults">
+      <p class="hint">النتائج بتظهر من نص الكتاب كله. البحث بيحمّل الفهرس مرة واحدة بس.</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ico-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15.5H6.5A2.5 2.5 0 0 0 4 21V5.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H19" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="ico-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="ico-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="ico-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="ico-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="ico-check" viewBox="0 0 24 24"><path d="m5 13 4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="ico-cards" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 3.5h11a2 2 0 0 1 2 2V16" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="ico-arrow-r" viewBox="0 0 24 24"><path d="M14 6l6 6-6 6M20 12H4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="ico-arrow-l" viewBox="0 0 24 24"><path d="M10 6l-6 6 6 6M4 12h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<script src="data/site.js"></script>
+<script src="data/book/index.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
