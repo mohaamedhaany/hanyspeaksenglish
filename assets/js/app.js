@@ -19,6 +19,28 @@
   function dirAttr(s) {
     return /[\u0600-\u06FF]/.test(String(s || '')) ? '' : ' dir="ltr"';
   }
+  /* Inside a block that mixes Arabic with English, every Latin run is isolated
+     with <bdi dir="ltr"> so a question mark or full stop inside the English
+     stays with its own phrase, wherever the line breaks. Pure strings are
+     escaped exactly as before. */
+  function latinChunk(s) {
+    if (!/[A-Za-z0-9]/.test(s)) return esc(s);
+    var lead = (s.match(/^[\s:;.،؛؟—–\-«\"'()]*/) || [''])[0];
+    var trail = (s.match(/\s*$/) || [''])[0];
+    var core = s.slice(lead.length, s.length - trail.length);
+    return esc(lead) + '<bdi dir="ltr">' + esc(core) + '</bdi>' + esc(trail);
+  }
+  function escMix(s) {
+    var t = String(s == null ? '' : s);
+    if (!/[\u0600-\u06FF]/.test(t)) return esc(t);
+    var out = '', idx = 0, m;
+    var re = /[\u0600-\u06FF]+/g;
+    while ((m = re.exec(t))) {
+      out += latinChunk(t.slice(idx, m.index)) + esc(m[0]);
+      idx = m.index + m[0].length;
+    }
+    return out + latinChunk(t.slice(idx));
+  }
   function el(html) {
     var t = document.createElement('template');
     t.innerHTML = html.trim();
@@ -203,7 +225,7 @@
           node.appendChild(el(
             '<div class="pair">' +
               (it.n ? '<span class="pn">' + esc(it.n) + '</span>' : '<span></span>') +
-              '<span class="pt"><span class="pen">' + esc(it.en) + '</span><span class="par">' + esc(it.ar) + '</span></span>' +
+              '<span class="pt"><span class="pen">' + escMix(it.en) + '</span><span class="par">' + escMix(it.ar) + '</span></span>' +
             '</div>'
           ));
         });
@@ -212,35 +234,35 @@
         b.items.forEach(function (it) {
           node.appendChild(el(
             '<div class="dline ' + (it.who === 'B' ? 'b' : 'a') + '">' +
-              '<span class="who">' + esc(it.who) + '</span>' +
-              '<div><div class="den">' + esc(it.en) + '</div>' + (it.ar ? '<div class="dar">' + esc(it.ar) + '</div>' : '') + '</div>' +
+              '<span class="who">' + escMix(it.who) + '</span>' +
+              '<div><div class="den">' + escMix(it.en) + '</div>' + (it.ar ? '<div class="dar">' + escMix(it.ar) + '</div>' : '') + '</div>' +
             '</div>'
           ));
         });
       } else if (b.t === 'list') {
         node = el('<ul class="list"></ul>');
         b.items.forEach(function (it) {
-          node.appendChild(el('<li><span class="n">' + esc(it.n) + '</span><span' + dirAttr(it.text) + '>' + esc(it.text) + '</span></li>'));
+          node.appendChild(el('<li><span class="n">' + escMix(it.n) + '</span><span' + dirAttr(it.text) + '>' + escMix(it.text) + '</span></li>'));
         });
       } else if (b.t === 'row') {
         node = el('<div class="row-t"></div>');
         b.cells.forEach(function (c) {
-          node.appendChild(el('<span class="cell ' + (c.kind === 'en' ? 'en' : '') + '"' + dirAttr(c.text) + '>' + esc(c.text) + '</span>'));
+          node.appendChild(el('<span class="cell ' + (c.kind === 'en' ? 'en' : '') + '"' + dirAttr(c.text) + '>' + escMix(c.text) + '</span>'));
         });
       } else if (b.t === 'h1') {
-        node = el('<div class="blk"><div class="formula">' + esc(b.v) + '</div></div>');
+        node = el('<div class="blk"><div class="formula">' + escMix(b.v) + '</div></div>');
       } else if (b.t === 'h2') {
-        node = el('<div class="blk"><h2' + dirAttr(b.v) + '>' + esc(b.v) + '</h2></div>');
+        node = el('<div class="blk"><h2' + dirAttr(b.v) + '>' + escMix(b.v) + '</h2></div>');
       } else if (b.t === 'h3') {
-        node = el('<div class="blk"><h3' + dirAttr(b.v) + '>' + esc(b.v) + '</h3></div>');
+        node = el('<div class="blk"><h3' + dirAttr(b.v) + '>' + escMix(b.v) + '</h3></div>');
       } else if (b.t === 'note') {
-        node = el('<div class="blk"><div class="note"' + dirAttr(b.v) + '>' + esc(b.v) + '</div></div>');
+        node = el('<div class="blk"><div class="note"' + dirAttr(b.v) + '>' + escMix(b.v) + '</div></div>');
       } else if (b.t === 'drill') {
-        node = el('<div class="blk"><div class="drill" dir="ltr">' + esc(b.v) + '</div></div>');
+        node = el('<div class="blk"><div class="drill" dir="ltr">' + escMix(b.v) + '</div></div>');
       } else if (b.t === 'en') {
-        node = el('<div class="blk"><div class="en" dir="ltr">' + esc(b.v) + '</div></div>');
+        node = el('<div class="blk"><div class="en" dir="ltr">' + escMix(b.v) + '</div></div>');
       } else {
-        node = el('<div class="blk"><p' + dirAttr(b.v) + '>' + esc(b.v) + '</p></div>');
+        node = el('<div class="blk"><p' + dirAttr(b.v) + '>' + escMix(b.v) + '</p></div>');
       }
       if (node) out.appendChild(node);
     });
@@ -424,7 +446,7 @@
         }
 
         function finishQuestion() {
-          box.appendChild(el('<div class="explain"><b>الشرح:</b> ' + (q.explain || '') + (q.model ? '<div style="margin-top:8px" class="en">' + esc(q.model) + '</div>' : '') + '</div>'));
+          box.appendChild(el('<div class="explain"><b>الشرح:</b> ' + (q.explain || '') + (q.model ? '<div style="margin-top:8px" class="en">' + escMix(q.model) + '</div>' : '') + '</div>'));
           var last = qi === quiz.questions.length - 1;
           var act = el('<div class="q-actions"><button class="btn btn-gold">' + (last ? 'شوف النتيجة' : 'السؤال اللي بعده') + '</button></div>');
           act.querySelector('button').addEventListener('click', function () {
@@ -508,7 +530,7 @@
         var box = el(
           '<div class="day-panel">' +
             '<div class="day-head"><h3>اليوم ' + ar(d.day) + ' من ٣٠</h3>' +
-              '<p>' + esc(d.subtitle || '') + '</p></div>' +
+              '<p>' + escMix(d.subtitle || '') + '</p></div>' +
             '<div class="day-body"></div>' +
           '</div>'
         );
@@ -518,8 +540,8 @@
           var row = el(
             '<div class="task' + (on ? ' on' : '') + '">' +
               '<span class="box">✓</span>' +
-              '<span class="tx"><b>' + (t.en ? '<span class="en">' + esc(t.en) + '</span>' : esc(t.title)) + '</b>' +
-              (t.detail ? '<span>' + esc(t.detail) + '</span>' : '') + '</span>' +
+              '<span class="tx"><b>' + (t.en ? '<span class="en">' + escMix(t.en) + '</span>' : escMix(t.title)) + '</b>' +
+              (t.detail ? '<span>' + escMix(t.detail) + '</span>' : '') + '</span>' +
             '</div>'
           );
           row.addEventListener('click', function () {
@@ -534,8 +556,8 @@
           var wl = el('<div style="margin-top:18px"><h3 style="font-family:var(--ar-display);font-size:16px;color:var(--gold);margin-bottom:10px">كلمات النهاردة — ' + ar(d.words.length) + '</h3><div class="rows"></div></div>');
           var rows = wl.querySelector('.rows');
           d.words.forEach(function (w) {
-            rows.appendChild(el('<div class="row-t"><span class="cell en">' + esc(w.en) + '</span><span class="cell">' + esc(w.ar) + '</span>' +
-              (w.example ? '<span class="cell ex">' + esc(w.example) + '</span>' : '') + '</div>'));
+            rows.appendChild(el('<div class="row-t"><span class="cell en">' + escMix(w.en) + '</span><span class="cell">' + escMix(w.ar) + '</span>' +
+              (w.example ? '<span class="cell ex">' + escMix(w.example) + '</span>' : '') + '</div>'));
           });
           body.appendChild(wl);
         }
@@ -543,12 +565,12 @@
           var cl = el('<div style="margin-top:20px"><h3 style="font-family:var(--ar-display);font-size:16px;color:var(--gold);margin-bottom:10px">شانك النهاردة — ' + ar(d.chunks.length) + '</h3><div class="chunk-grid"></div></div>');
           var cg = cl.querySelector('.chunk-grid');
           d.chunks.forEach(function (c) {
-            cg.appendChild(el('<div class="chunk"><div class="cen">' + esc(c.en) + '</div><div class="car">' + esc(c.ar) + '</div>' +
-              (c.example ? '<div class="cex">' + esc(c.example) + '</div>' : '') + '</div>'));
+            cg.appendChild(el('<div class="chunk"><div class="cen">' + escMix(c.en) + '</div><div class="car">' + escMix(c.ar) + '</div>' +
+              (c.example ? '<div class="cex">' + escMix(c.example) + '</div>' : '') + '</div>'));
           });
           body.appendChild(cl);
         }
-        if (d.note) body.appendChild(el('<div class="note" style="margin-top:14px">' + esc(d.note) + '</div>'));
+        if (d.note) body.appendChild(el('<div class="note" style="margin-top:14px">' + escMix(d.note) + '</div>'));
         panel.appendChild(box);
         if (scroll) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
@@ -588,9 +610,9 @@
           var learned = S.isChunkLearned(c.id);
           var card = el(
             '<div class="chunk">' +
-              '<div class="cen">' + esc(c.en) + '</div>' +
-              '<div class="car">' + esc(c.ar) + '</div>' +
-              (c.example ? '<div class="cex">' + esc(c.example) + '</div>' : '') +
+              '<div class="cen">' + escMix(c.en) + '</div>' +
+              '<div class="car">' + escMix(c.ar) + '</div>' +
+              (c.example ? '<div class="cex">' + escMix(c.example) + '</div>' : '') +
               '<div class="foot"><span class="tag">' + esc(c.tag || '') + '</span>' +
                 '<button class="btn btn-sm ' + (learned ? 'btn-ghost' : 'btn-ghost') + '" data-learn="' + esc(c.id) + '">' + (learned ? '✓ محفوظة' : 'حفظتها') + '</button>' +
               '</div>' +
