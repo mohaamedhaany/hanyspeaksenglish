@@ -231,9 +231,9 @@
       } else if (b.t === 'note') {
         node = el('<div class="blk"><div class="note">' + esc(b.v) + '</div></div>');
       } else if (b.t === 'drill') {
-        node = el('<div class="blk"><div class="drill">' + esc(b.v) + '</div></div>');
+        node = el('<div class="blk"><div class="drill" dir="ltr">' + esc(b.v) + '</div></div>');
       } else if (b.t === 'en') {
-        node = el('<div class="blk"><div class="en">' + esc(b.v) + '</div></div>');
+        node = el('<div class="blk"><div class="en" dir="ltr">' + esc(b.v) + '</div></div>');
       } else {
         node = el('<div class="blk"><p>' + esc(b.v) + '</p></div>');
       }
