@@ -14,6 +14,11 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
   }
+  /* a line with no Arabic in it is an English line: give it its own direction,
+     otherwise the trailing punctuation jumps to the other end of the line */
+  function dirAttr(s) {
+    return /[\u0600-\u06FF]/.test(String(s || '')) ? '' : ' dir="ltr"';
+  }
   function el(html) {
     var t = document.createElement('template');
     t.innerHTML = html.trim();
@@ -215,27 +220,27 @@
       } else if (b.t === 'list') {
         node = el('<ul class="list"></ul>');
         b.items.forEach(function (it) {
-          node.appendChild(el('<li><span class="n">' + esc(it.n) + '</span><span>' + esc(it.text) + '</span></li>'));
+          node.appendChild(el('<li><span class="n">' + esc(it.n) + '</span><span' + dirAttr(it.text) + '>' + esc(it.text) + '</span></li>'));
         });
       } else if (b.t === 'row') {
         node = el('<div class="row-t"></div>');
         b.cells.forEach(function (c) {
-          node.appendChild(el('<span class="cell ' + (c.kind === 'en' ? 'en' : '') + '">' + esc(c.text) + '</span>'));
+          node.appendChild(el('<span class="cell ' + (c.kind === 'en' ? 'en' : '') + '"' + dirAttr(c.text) + '>' + esc(c.text) + '</span>'));
         });
       } else if (b.t === 'h1') {
         node = el('<div class="blk"><div class="formula">' + esc(b.v) + '</div></div>');
       } else if (b.t === 'h2') {
-        node = el('<div class="blk"><h2>' + esc(b.v) + '</h2></div>');
+        node = el('<div class="blk"><h2' + dirAttr(b.v) + '>' + esc(b.v) + '</h2></div>');
       } else if (b.t === 'h3') {
-        node = el('<div class="blk"><h3>' + esc(b.v) + '</h3></div>');
+        node = el('<div class="blk"><h3' + dirAttr(b.v) + '>' + esc(b.v) + '</h3></div>');
       } else if (b.t === 'note') {
-        node = el('<div class="blk"><div class="note">' + esc(b.v) + '</div></div>');
+        node = el('<div class="blk"><div class="note"' + dirAttr(b.v) + '>' + esc(b.v) + '</div></div>');
       } else if (b.t === 'drill') {
         node = el('<div class="blk"><div class="drill" dir="ltr">' + esc(b.v) + '</div></div>');
       } else if (b.t === 'en') {
         node = el('<div class="blk"><div class="en" dir="ltr">' + esc(b.v) + '</div></div>');
       } else {
-        node = el('<div class="blk"><p>' + esc(b.v) + '</p></div>');
+        node = el('<div class="blk"><p' + dirAttr(b.v) + '>' + esc(b.v) + '</p></div>');
       }
       if (node) out.appendChild(node);
     });

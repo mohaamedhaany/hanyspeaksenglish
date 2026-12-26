@@ -317,6 +317,8 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 16px 96px; min-height:
 }
 .blk ul.list, .blocks ul.list { margin: 0 0 16px; padding: 0; list-style: none; display: grid; gap: 8px; }
 .blk ul.list li, .blocks ul.list li { display: flex; gap: 12px; align-items: flex-start; color: var(--silver-2); font-size: 16px; }
+/* an English line inside an RTL list: its own direction, aligned with its number */
+.blk ul.list li > span[dir="ltr"], .blocks ul.list li > span[dir="ltr"] { flex: 1 1 auto; text-align: right; }
 .blk ul.list li .n, .blocks ul.list li .n {
   flex: 0 0 auto; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 8px;
   background: rgba(255, 255, 255, .06); color: var(--gold); font-size: 13px;
